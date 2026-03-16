@@ -41,13 +41,13 @@ sandbox-init:
 	# We need to run the generation command.
 	# Since examples/sandbox doesn't have manage.py yet, we can't run it from there.
 	# We can use a temporary settings or just point to the project root.
-	PYTHONPATH=. DJANGO_SETTINGS_MODULE=claude_on_django.management.commands.claude_sandbox_generate /usr/bin/python3 -c "import django; from django.conf import settings; settings.configure(INSTALLED_APPS=['claude_on_django']); django.setup(); from django.core.management import call_command; call_command('claude_sandbox_generate', path='examples/sandbox')"
-	PYTHONPATH=. /usr/bin/python3 examples/sandbox/manage.py claude_swarm_init
-	PYTHONPATH=. /usr/bin/python3 examples/sandbox/manage.py makemigrations
-	PYTHONPATH=. /usr/bin/python3 examples/sandbox/manage.py migrate
+	PYTHONPATH=. DJANGO_SETTINGS_MODULE=claude_on_django.management.commands.claude_sandbox_generate $(PYTHON) -c "import django; from django.conf import settings; settings.configure(INSTALLED_APPS=['claude_on_django']); django.setup(); from django.core.management import call_command; call_command('claude_sandbox_generate', path='examples/sandbox')"
+	PYTHONPATH=. $(PYTHON) examples/sandbox/manage.py claude_swarm_init
+	PYTHONPATH=. $(PYTHON) examples/sandbox/manage.py makemigrations
+	PYTHONPATH=. $(PYTHON) examples/sandbox/manage.py migrate
 
 sandbox-run:
-	PYTHONPATH=. /usr/bin/python3 scripts/run_swarm.py
+	PYTHONPATH=. $(PYTHON) scripts/run_swarm.py
 
 sandbox-test:
-	PYTHONPATH=. /usr/bin/python3 examples/sandbox/manage.py test app
+	PYTHONPATH=. $(PYTHON) examples/sandbox/manage.py test app

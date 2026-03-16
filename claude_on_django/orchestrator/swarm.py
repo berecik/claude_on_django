@@ -32,26 +32,43 @@ class SwarmOrchestrator:
 
     def _initialize_agents(self):
         """
-        Dynamically loads agent configurations from .claude/agents/.
+        Dynamically loads agent configurations.
+        Priority:
+        1. .claude/agents/ (Project-specific)
+        2. claude_on_django/agents/ (Package defaults)
         """
         roles = ['architect', 'modeler', 'api_specialist', 'views', 'services', 'qa_engineer', 'devops']
 
-        # Check if we are in a Django project with .claude/agents
+        # Determine project and package directories
         from django.conf import settings
         base_dir = getattr(settings, 'BASE_DIR', os.getcwd())
-        agents_dir = os.path.join(base_dir, '.claude', 'agents')
+        project_agents_dir = os.path.join(base_dir, '.claude', 'agents')
+
+        # Package agents directory
+        import claude_on_django
+        package_dir = os.path.dirname(claude_on_django.__file__)
+        package_agents_dir = os.path.join(package_dir, 'agents')
+
+        # Default model: Try to get from environment, otherwise default to Anthropic
+        model_name = os.getenv("CLAUDE_ON_DJANGO_MODEL", "anthropic:claude-3-5-sonnet-latest")
 
         for role in roles:
             prompt = f"You are the {role.replace('_', ' ').title()} for Claude-on-Django."
 
-            # Try to load custom prompt from file
-            prompt_path = os.path.join(agents_dir, f"{role}.md")
+            # 1. Try project-specific prompt
+            prompt_path = os.path.join(project_agents_dir, f"{role}.md")
             if os.path.exists(prompt_path):
                 with open(prompt_path, 'r') as f:
                     prompt = f.read()
+            else:
+                # 2. Try package default prompt
+                prompt_path = os.path.join(package_agents_dir, f"{role}.md")
+                if os.path.exists(prompt_path):
+                    with open(prompt_path, 'r') as f:
+                        prompt = f.read()
 
             self.agents[role] = Agent(
-                'test',
+                model_name,
                 system_prompt=prompt
             )
 
@@ -80,5 +97,24 @@ class SwarmOrchestrator:
             raise ValueError(f"Agent {agent_name} not found.")
 
         agent = self.agents[agent_name]
-        result = await agent.run(task_description)
-        return result.data
+        try:
+            result = await agent.run(task_description)
+            # Check for standard AgentRunResult from pydantic-ai
+            if hasattr(result, 'data') and result.data is not None:
+                # If it's a string, return it. If it's some other data, stringify it.
+                if isinstance(result.data, str):
+                    return result.data
+                return str(result.data)
+
+            # Fallback for 'test' model or other variations
+            # If the string representation contains "AgentRunResult(output='...')"
+            res_str = str(result)
+            if "AgentRunResult(output='" in res_str:
+                import re
+                match = re.search(r"AgentRunResult\(output='(.*?)'\)", res_str)
+                if match:
+                    return match.group(1)
+
+            return res_str
+        except Exception as e:
+            return f"# Error running task with {agent_name}: {str(e)}"
