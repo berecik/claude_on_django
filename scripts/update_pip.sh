@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-python3 ./setup.py upload
+python ./setup.py upload
 
-python3 -m pip install --upgrade build
-python3 -m build
+python -m pip install --upgrade build
+python -m build
 
-python3 -m pip install --upgrade twine
-python3 -m twine upload --repository pypi dist/*
+python -m pip install --upgrade twine
+python -m twine upload --repository pypi dist/*
