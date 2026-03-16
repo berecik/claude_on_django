@@ -1,6 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
-name = "cloude-on-django"
+name = "claude-on-django"
 version = "0.1.0"
-description = "Add your description here"
-requires-python = ">=3.14"
-dependencies = []
+description = "Autonomous development framework for the Django-Bolt ecosystem"
+readme = "README.md"
+authors = [
+    { name = "Adam Mańczuk", email = "beret@hipisi.org.pl" }
+]
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.0",
+    "pydantic-ai",
+    "msgspec",
+    "django",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "hatch",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["claude_on_django"]
