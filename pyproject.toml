@@ -18,6 +18,7 @@ dependencies = [
     "django>=4.2",
     "djangorestframework>=3.14",
     "djangorestframework-simplejwt>=5.3",
+    "djangorestframework-stubs (>=3.16.8,<4.0.0)",
 ]
 license = { file = "LICENSE" }
 classifiers = [

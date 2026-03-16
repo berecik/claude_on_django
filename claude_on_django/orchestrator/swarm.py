@@ -77,7 +77,11 @@ class SwarmOrchestrator:
                         prompt = f.read()
                     break
 
-            self.agents[role] = Agent(model_name, system_prompt=prompt)
+            self.agents[role] = Agent(
+                model_name,
+                system_prompt=prompt,
+                model_settings={'max_tokens': 8192},
+            )
 
     async def spawn_team(self, task: str, folders: List[str]) -> Any:
         """

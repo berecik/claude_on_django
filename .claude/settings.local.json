@@ -8,7 +8,28 @@
       "Bash(DJANGO_SETTINGS_MODULE='' python3 -c \"\nimport django\nfrom django.conf import settings\nsettings.configure\\(INSTALLED_APPS=['django.contrib.contenttypes','django.contrib.auth','claude_on_django'], DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3','NAME':':memory:'}}\\)\ndjango.setup\\(\\)\nprint\\('Django setup OK'\\)\nfrom claude_on_django import SwarmOrchestrator, ProjectAnalyzer, SwarmBuilder, Configuration\nprint\\('All imports OK'\\)\nprint\\(f'Version: {__import__\\(\\\\\"claude_on_django\\\\\"\\).__version__}'\\)\n\")",
       "Bash(DJANGO_SETTINGS_MODULE='' python3 -c \"\nimport django; from django.conf import settings\nsettings.configure\\(INSTALLED_APPS=['django.contrib.contenttypes','django.contrib.auth','claude_on_django'], DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3','NAME':':memory:'}}\\)\ndjango.setup\\(\\)\n\" pytest tests/test_core.py -v 2>&1)",
       "Bash(PYTHONPATH=. python3 -m pytest tests/test_core.py -v 2>&1)",
-      "Bash(PYTHONPATH=. python3 -m pytest tests/test_core.py -v --tb=short 2>&1)"
+      "Bash(PYTHONPATH=. python3 -m pytest tests/test_core.py -v --tb=short 2>&1)",
+      "Bash(PYTHONPATH=. python3 -c \"import django; from django.conf import settings; settings.configure\\(INSTALLED_APPS=['django.contrib.contenttypes','django.contrib.auth','claude_on_django'], DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}\\); django.setup\\(\\); from django.core.management import call_command; call_command\\('claude_sandbox_generate', path='examples/sandbox'\\)\" 2>&1)",
+      "Bash(rm -rf examples/sandbox && mkdir -p examples/sandbox/app/migrations examples/sandbox/app/services examples/sandbox/app/tests)",
+      "Bash(PYTHONPATH=/Users/beret/dev/claude_on_django python3 /Users/beret/dev/claude_on_django/examples/sandbox/manage.py makemigrations app 2>&1)",
+      "Bash(PYTHONPATH=/Users/beret/dev/claude_on_django python3 /Users/beret/dev/claude_on_django/examples/sandbox/manage.py migrate 2>&1)",
+      "Bash(PYTHONPATH=/Users/beret/dev/claude_on_django python3 /Users/beret/dev/claude_on_django/examples/sandbox/manage.py test app -v 2 2>&1)",
+      "Bash(PYTHONPATH=/Users/beret/dev/claude_on_django python3 /Users/beret/dev/claude_on_django/scripts/run_swarm.py 2>&1)",
+      "Bash(PYTHONPATH=/Users/beret/dev/claude_on_django python3 -m pytest /Users/beret/dev/claude_on_django/tests/test_core.py -v 2>&1)",
+      "Bash(make -C /Users/beret/dev/claude_on_django sandbox-init 2>&1)",
+      "Bash(echo \"PYTHON=$PYTHON\")",
+      "Bash(make -C /Users/beret/dev/claude_on_django sandbox-test 2>&1)",
+      "Bash(make -C /Users/beret/dev/claude_on_django sandbox-run 2>&1)",
+      "Bash(make -C /Users/beret/dev/claude_on_django help 2>&1)",
+      "Bash(make -C /Users/beret/dev/claude_on_django test 2>&1)",
+      "Bash(make sandbox-init:*)",
+      "Bash(make sandbox-test:*)",
+      "Bash(make sandbox-run:*)",
+      "Bash(PYTHONPATH=. .venv/bin/python3 -c \"\nimport anthropic\nclient = anthropic.Anthropic\\(\\)\ntry:\n    r = client.messages.create\\(model='claude-sonnet-4-6', max_tokens=10, messages=[{'role':'user','content':'hi'}]\\)\n    print\\('API OK:', r.content[0].text\\)\nexcept Exception as e:\n    print\\('API ERROR:', e\\)\n\")",
+      "Bash(PYTHONPATH=. .venv/bin/python3 -c \"\nimport anthropic\nclient = anthropic.Anthropic\\(\\)\ntry:\n    r = client.messages.create\\(model='claude-sonnet-4-6', max_tokens=10, messages=[{'role':'user','content':'say ok'}]\\)\n    print\\('OK:', r.content[0].text\\)\nexcept Exception as e:\n    print\\('ERROR:', e\\)\n\")",
+      "Bash(.venv/bin/python3 -c \"\nfrom pydantic_ai import Agent\nimport inspect\nsig = inspect.signature\\(Agent.__init__\\)\nprint\\(sig\\)\n\" 2>&1)",
+      "Bash(.venv/bin/python3 -c \"\nfrom pydantic_ai.settings import ModelSettings\nimport inspect\nsig = inspect.signature\\(ModelSettings\\)\nprint\\(sig\\)\n\" 2>&1)",
+      "Bash(.venv/bin/python3 -c \"\nfrom pydantic_ai.settings import ModelSettings\nprint\\(ModelSettings.__annotations__\\)\n\" 2>&1)"
     ]
   }
 }

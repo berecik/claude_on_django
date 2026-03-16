@@ -1,11 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -e
 
-# build the project
-echo "Building project..."
+echo "Building claude-on-django..."
+
+# Clean old artifacts
+rm -rf dist/ build/ *.egg-info
+
+# Build with hatch
 hatch build
 
-# optional: verify the build artifacts
+# Verify
 ls -l dist/
 
 echo "Build complete."

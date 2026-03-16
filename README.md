@@ -1,132 +1,155 @@
 # Claude-on-Django
 
-An autonomous development framework for the Django-Bolt ecosystem. It leverages Claude Code (CLI) and native Agent Teams to orchestrate a swarm of specialized AI agents to build high-performance APIs.
+An autonomous development framework that leverages AI agent teams for Django development. Developers describe what they want to build, and the swarm coordinates implementation across all Django layers automatically.
 
-## Overview
-
-Claude-on-Django is a 'performance-first' autonomous swarm framework designed specifically for the Django-Bolt ecosystem. It bridges the gap between high-level Django development and the low-level performance requirements of modern, scalable web services.
+Ported from [claude-on-rails](https://github.com/obie/claude-on-rails) with full feature parity.
 
 ## How It Works
 
-Claude-on-Django creates a team of specialized AI agents:
+Claude-on-Django creates a team of specialized AI agents, each focused on a specific domain:
 
-- **Architect**: Coordinates development and makes high-level decisions.
-- **Modeler**: Handles Django models, migrations, and async database design.
-- **API Specialist**: Focuses on high-performance endpoints with `msgspec` and Actix-Web integration.
-- **Views**: Creates UI templates and manages Django-specific frontend assets.
-- **Services**: Implements business logic and the service layer.
-- **QA Engineer**: Ensures comprehensive test coverage using `pytest` and TDD.
-- **DevOps**: Handles deployment, infrastructure, and CI/CD pipelines.
-
-Each agent works in their specific domain and can collaborate with other agents to implement complex features.
+| Agent | Responsibility |
+|-------|---------------|
+| **Architect** | System design, coordination, project structure |
+| **Modeler** | Django models, migrations, database optimization |
+| **API Specialist** | REST API (DRF), JWT/OAuth authentication, serialization |
+| **Views** | Templates, class-based views, UI (full-stack only) |
+| **Services** | Business logic, service layer, design patterns |
+| **QA Engineer** | Unit + integration tests, TDD, test coverage |
+| **DevOps** | Docker, CI/CD, deployment, production config |
+| **Tasks** | Celery, background jobs (when Celery detected) |
 
 ## Installation
-
-You can install the library via pip:
 
 ```bash
 pip install claude-on-django
 ```
 
-After installation, initialize the framework in your Django project:
+Then initialize in your Django project:
 
 ```bash
 python manage.py claude_swarm_init
 ```
 
 This will:
-- Analyze your project structure.
-- Generate a customized swarm configuration in `.claude/`.
-- Create agent-specific system prompts.
-- Set up an automated `CLAUDE.md` maintainer.
+- Analyze your project (detect DRF, Celery, GraphQL, HTMX, database, deployment)
+- Generate agent prompts in `.claude-on-django/prompts/`
+- Build a swarm topology matching your project features
+- Create/update `CLAUDE.md` with project context
 
 ## Usage
 
 ### Natural Language Development
 
-Once initialized, just describe what you want to build in the Claude interface:
+Describe what you want and the swarm handles implementation across all layers:
 
 ```bash
-# In your Django project directory
-claude "Add user authentication with JWT and msgspec validation"
+claude "Add user authentication with JWT and OAuth"
+claude "Create a task management API with filtering and pagination"
+claude "Optimize the dashboard queries for performance"
 ```
 
-The swarm automatically:
-- Analyzes your request.
-- Delegates to appropriate specialists (Architect, Modeler, API Specialist, etc.).
-- Implements across all layers (models, api, services, tests).
-- Follows Django-Bolt performance best practices (async ORM, `msgspec`).
+### Generate a Sandbox Project
 
-### Sample Commands
+Generate a complete example project with CRUD, JWT, OAuth, and full test coverage:
 
-```
-> Create a shopping cart with Stripe payment integration
-[Complex features are automatically broken down and implemented]
-
-> Optimize the dashboard - it's loading too slowly
-[Performance improvements utilizing aget() and msgspec]
-
-> Build a RESTful API for our mobile app with Bolt registration
-[API development with high-performance routing]
+```bash
+# Generates sandbox using Claude AI agents (requires ANTHROPIC_API_KEY with credits)
+python manage.py claude_sandbox_generate --path examples/sandbox
 ```
 
-## How It's Different
+The sandbox includes:
+- User registration and profiles
+- JWT authentication (SimpleJWT)
+- OAuth login (Google, Apple)
+- Project and Task CRUD with owner isolation
+- Task filtering (status, priority, assignee)
+- Task assignment and completion endpoints
+- 23 unit tests (models, services, auth)
+- 33 integration tests (all API endpoints, pagination, data isolation)
 
-### Traditional Django Development with AI
-When using AI assistants for Django development, you typically need to:
-- Manually coordinate different aspects of implementation.
-- Switch contexts between models, views, and tests.
-- Manually ensure consistency and performance standards.
+## Architecture
 
-### Claude-on-Django Approach
-With Claude-on-Django, the swarm automatically:
-- Creates models with proper validations and associations.
-- Implements high-performance APIs with `msgspec`.
-- Adds comprehensive test coverage using `pytest`.
-- Handles security considerations and async database access.
-- Optimizes database queries automatically.
+```
+claude_on_django/
+├── project_analyzer.py      # Detects Django project features
+├── swarm_builder.py         # Generates agent topology from analysis
+├── configuration.py         # Global settings with env var overrides
+├── orchestrator/
+│   ├── swarm.py             # SwarmOrchestrator (PydanticAI agents)
+│   └── maintainer.py        # CLAUDE.md auto-updater
+├── toolsets/
+│   └── core.py              # Filesystem and command toolsets
+├── mcp_server/
+│   ├── structure.py         # MCP server for API metadata scanning
+│   └── support.py           # MCP availability and installation
+├── agents/                  # 8 agent system prompts (.md)
+└── management/commands/
+    ├── claude_swarm_init.py          # Project analysis + setup
+    └── claude_sandbox_generate.py    # Sandbox project generator
+```
 
-## Project Structure
+### ProjectAnalyzer
 
-After running the initialization, you'll have:
+Detects your Django project features:
+- **Frameworks**: DRF, GraphQL (Graphene/Strawberry), HTMX, Channels
+- **Background tasks**: Celery
+- **Database**: PostgreSQL, MySQL, SQLite
+- **Deployment**: Docker, Kubernetes, Heroku, Fly.io
+- **Custom patterns**: services, serializers, permissions, middleware, signals
+
+### SwarmBuilder
+
+Generates a conditional agent topology based on analysis:
+- API-only projects skip the Views agent
+- Celery projects get a Tasks agent
+- GraphQL projects get a GraphQL agent
+- Architect connections are wired to all active agents
+
+## Project Structure After Init
 
 ```
 your-django-project/
-├── CLAUDE.md                    # Project-specific context for Claude
-└── .claude/
-    └── agents/                  # Agent-specific system prompts
+├── CLAUDE.md                              # Project context for Claude
+└── .claude-on-django/
+    ├── context.md                         # Detected project features
+    ├── sessions/                          # Agent session logs
+    └── prompts/                           # Agent system prompts
         ├── architect.md
         ├── modeler.md
         ├── api_specialist.md
         ├── views.md
         ├── services.md
         ├── qa_engineer.md
-        └── devops.md
+        ├── devops.md
+        └── tasks.md
 ```
 
-## Customization
+## Configuration
 
-### Agent Prompts
-Customize agent behavior by editing prompts in `.claude/agents/`:
-- Add project-specific conventions.
-- Include domain knowledge.
-- Define coding standards (e.g., mandatory use of async methods).
-
-## Enhanced Documentation with MCP
-
-Claude-on-Django includes a structure for an MCP (Model Context Protocol) server to provide your agents with real-time access to technical documentation and project metadata.
-
-- **Up-to-date Documentation**: Agents access Django-Bolt resources.
-- **API Metadata**: Real-time scanning of `api.py` registration metadata.
-- **Consistent Standards**: All agents share the same documentation source.
-
-## Testing with Sandbox
-
-A sample project called `sandbox` is included for testing the framework in `examples/sandbox/`.
+### Environment Variables
 
 ```bash
-make sandbox-init
-make sandbox-run
+# Required: Anthropic API key (for AI sandbox generation, the default)
+ANTHROPIC_API_KEY=sk-ant-...
+
+# Optional: Override the default model (default: anthropic:claude-sonnet-4-6)
+CLAUDE_ON_DJANGO_MODEL=anthropic:claude-sonnet-4-6
+
+# Optional: Enable experimental agent teams
+CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+```
+
+### Python Configuration
+
+```python
+from claude_on_django import configure
+
+configure(
+    default_model="anthropic:claude-opus-4-6",
+    vibe_mode=False,
+    max_parallel_agents=3,
+)
 ```
 
 ## Development
@@ -135,11 +158,22 @@ make sandbox-run
 # Install dev dependencies
 make dev-install
 
-# Run tests
+# Run package tests (21 tests)
 make test
+
+# Generate sandbox and run its tests (56 tests)
+make sandbox-init
+make sandbox-test
+
+# Run swarm verification script
+make sandbox-run
 
 # Lint
 make lint
+
+# Build and publish
+make build
+make publish
 ```
 
 ## License

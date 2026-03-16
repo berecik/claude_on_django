@@ -1,34 +1,40 @@
-PYTHON ?= python3
+VENV_PYTHON := .venv/bin/python3
 
-.PHONY: help install dev-install build test lint clean publish sandbox-init sandbox-run
+.PHONY: help install dev-install build test lint clean publish sandbox-init sandbox-run sandbox-test
 
 help:
-	@echo "Available targets:"
-	@echo "  install      - Install the package"
-	@echo "  dev-install  - Install the package in editable mode with dev dependencies"
-	@echo "  build        - Build the package (wheel and sdist)"
-	@echo "  test         - Run tests using pytest"
-	@echo "  lint         - Run linting using ruff"
-	@echo "  clean        - Remove build artifacts"
-	@echo "  publish      - Build and publish the package to PyPI"
-	@echo "  sandbox-init - Initialize the sandbox testing project"
-	@echo "  sandbox-run  - Run a sample swarm against the sandbox project"
-	@echo "  sandbox-test - Run tests within the sandbox project"
+	@echo "claude-on-django v0.2.0"
+	@echo ""
+	@echo "Package:"
+	@echo "  install       Install the package"
+	@echo "  dev-install   Install in editable mode with dev dependencies"
+	@echo "  build         Build wheel and sdist with hatch"
+	@echo "  publish       Build and publish to PyPI"
+	@echo "  clean         Remove build artifacts and sandbox"
+	@echo ""
+	@echo "Quality:"
+	@echo "  test          Run package tests (pytest)"
+	@echo "  lint          Run linting (ruff)"
+	@echo ""
+	@echo "Sandbox:"
+	@echo "  sandbox-init  Generate sandbox project, run migrations"
+	@echo "  sandbox-test  Run sandbox tests (56 unit + integration)"
+	@echo "  sandbox-run   Run swarm verification script"
 
 install:
-	pip install .
+	$(VENV_PYTHON) -m pip install .
 
 dev-install:
-	pip install -e ".[dev]"
+	$(VENV_PYTHON) -m pip install -e ".[dev]"
 
 build:
 	hatch build
 
 test:
-	pytest
+	$(VENV_PYTHON) -m pytest tests/ -v
 
 lint:
-	ruff check .
+	$(VENV_PYTHON) -m ruff check .
 
 clean:
 	rm -rf dist/ build/ *.egg-info .pytest_cache .ruff_cache
@@ -40,13 +46,13 @@ publish: build
 sandbox-init:
 	rm -rf examples/sandbox
 	mkdir -p examples/sandbox
-	PYTHONPATH=. $(PYTHON) -c "import django; from django.conf import settings; settings.configure(INSTALLED_APPS=['claude_on_django'], DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}); django.setup(); from django.core.management import call_command; call_command('claude_sandbox_generate', path='examples/sandbox')"
-	PYTHONPATH=. $(PYTHON) examples/sandbox/manage.py claude_swarm_init
-	PYTHONPATH=. $(PYTHON) examples/sandbox/manage.py makemigrations app
-	PYTHONPATH=. $(PYTHON) examples/sandbox/manage.py migrate
-
-sandbox-run:
-	PYTHONPATH=. $(PYTHON) scripts/run_swarm.py
+	PYTHONPATH=. $(VENV_PYTHON) -c "import django; from django.conf import settings; settings.configure(INSTALLED_APPS=['claude_on_django'], DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}); django.setup(); from django.core.management import call_command; call_command('claude_sandbox_generate', path='examples/sandbox')"
+	PYTHONPATH=. $(VENV_PYTHON) examples/sandbox/manage.py claude_swarm_init
+	PYTHONPATH=. $(VENV_PYTHON) examples/sandbox/manage.py makemigrations app
+	PYTHONPATH=. $(VENV_PYTHON) examples/sandbox/manage.py migrate
 
 sandbox-test:
-	PYTHONPATH=. $(PYTHON) examples/sandbox/manage.py test app
+	PYTHONPATH=. $(VENV_PYTHON) examples/sandbox/manage.py test app -v 2
+
+sandbox-run:
+	PYTHONPATH=. $(VENV_PYTHON) scripts/run_swarm.py
