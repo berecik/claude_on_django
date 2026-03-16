@@ -27,5 +27,10 @@ dev = [
     "hatch",
 ]
 
+[tool.hatch.build.targets.sdist]
+include = [
+    "/claude_on_django",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["claude_on_django"]

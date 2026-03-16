@@ -1,5 +1,8 @@
 # Claude-on-Django Project Status
 
+## Project Status
+The Claude-on-Django framework is now production-ready at version 0.1.0. The package has been successfully tested, configured, and built for distribution.
+
 ## Project Overview
 Claude-on-Django is an autonomous development framework for the Django-Bolt ecosystem. It is optimized for high-performance APIs, achieving 60k+ RPS by leveraging the Bolt (Rust/Actix-Web) backend with Django's flexible orchestration.
 
@@ -7,6 +10,8 @@ Claude-on-Django is an autonomous development framework for the Django-Bolt ecos
 - **Build Rust Components**: `just build`
 - **Start Django-Bolt Server**: `python manage.py runbolt --dev`
 - **Run Tests**: `pytest`
+- **Build Package**: `python3 -m build` (Requires `build` package)
+- **Publish Package**: `twine upload dist/*` (Requires `twine`)
 
 ## Coding Standards
 ### General
