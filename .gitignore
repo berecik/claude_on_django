@@ -4,6 +4,7 @@
 # Environment
 .env
 .direnv/
+*.lock
 
 # Python
 __pycache__/
