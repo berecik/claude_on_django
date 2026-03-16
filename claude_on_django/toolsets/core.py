@@ -42,6 +42,15 @@ class BoltCommandToolset:
     def test(self) -> ToolOutput:
         return self._run_command(["pytest"])
 
+    def migrate(self) -> ToolOutput:
+        return self._run_command(["python", "manage.py", "migrate"])
+
+    def makemigrations(self) -> ToolOutput:
+        return self._run_command(["python", "manage.py", "makemigrations"])
+
+    def create_superuser(self, username: str, email: str) -> ToolOutput:
+        return self._run_command(["python", "manage.py", "createsuperuser", "--noinput", "--username", username, "--email", email])
+
     def _run_command(self, cmd: List[str]) -> ToolOutput:
         try:
             result = subprocess.run(cmd, capture_output=True, text=True, check=False)

@@ -1,3 +1,4 @@
+import os
 from typing import List, Optional, Any, Dict, Protocol
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, RunContext
@@ -32,18 +33,26 @@ class SwarmOrchestrator:
     def _initialize_agents(self):
         """
         Dynamically loads agent configurations from .claude/agents/.
-        In a real implementation, this would iterate through markdown files
-        and register PydanticAI agents.
         """
-        # For demonstration, we'll manually register the core agents
-        # that are expected to exist in the system.
         roles = ['architect', 'modeler', 'api_specialist', 'views', 'services', 'qa_engineer', 'devops']
+
+        # Check if we are in a Django project with .claude/agents
+        from django.conf import settings
+        base_dir = getattr(settings, 'BASE_DIR', os.getcwd())
+        agents_dir = os.path.join(base_dir, '.claude', 'agents')
+
         for role in roles:
-            # Using 'test' model to avoid dependency errors in CI environments
-            # when actual LLM providers are not installed or needed.
+            prompt = f"You are the {role.replace('_', ' ').title()} for Claude-on-Django."
+
+            # Try to load custom prompt from file
+            prompt_path = os.path.join(agents_dir, f"{role}.md")
+            if os.path.exists(prompt_path):
+                with open(prompt_path, 'r') as f:
+                    prompt = f.read()
+
             self.agents[role] = Agent(
                 'test',
-                system_prompt=f"You are the {role.replace('_', ' ').title()} for Claude-on-Django."
+                system_prompt=prompt
             )
 
     async def spawn_team(self, task: str, folders: List[str]) -> Any:

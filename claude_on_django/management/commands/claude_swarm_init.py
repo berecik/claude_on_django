@@ -32,6 +32,7 @@ class Command(BaseCommand):
                     f.write('## Performance Paradigm\n')
                     f.write('- **Asynchronous Operations**: You MUST use asynchronous Django ORM methods (e.g., `aget()`, `afilter()`).\n')
                     f.write('- **Type Safety**: Use `msgspec.Struct` for all API schemas.\n')
+                    f.write('- **Authentication**: Default to JWT for stateless APIs and OAuth2 for external registrations (Apple, Google).\n')
                 self.stdout.write(self.style.SUCCESS(f'Created {agent_file}'))
             else:
                 self.stdout.write(self.style.WARNING(f'{agent_file} already exists.'))

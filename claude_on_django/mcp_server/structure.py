@@ -39,14 +39,14 @@ class MCPServerStructure:
         """
         # Conceptual implementation: in a real Django-Bolt project,
         # we would import the router or parse the file to find registrations.
-        api_file = "app/api.py"
+        api_file = os.path.join(os.getcwd(), "app/api.py")
         registrations = []
         if os.path.exists(api_file):
             with open(api_file, "r") as f:
                 content = f.read()
                 # Simple heuristic to find @router.get, @router.post etc.
                 import re
-                matches = re.findall(r'@router\.(get|post|put|delete|patch)\("([^"]+)"', content)
+                matches = re.findall(r'@router\.(get|post|put|delete|patch|options|head)\("([^"]+)"', content)
                 for method, path in matches:
                     registrations.append(f"{method.upper()} {path}")
 

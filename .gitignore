@@ -46,3 +46,6 @@ htmlcov/
 target/
 **/*.rs.bk
 Cargo.lock
+
+# Sandbox generated files
+examples/sandbox/*
