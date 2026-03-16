@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "claude-on-django"
-version = "0.1.0"
+version = "0.2.0"
 description = "Autonomous development framework for the Django-Bolt ecosystem"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -15,7 +15,9 @@ dependencies = [
     "pydantic>=2.0",
     "pydantic-ai",
     "msgspec",
-    "django",
+    "django>=4.2",
+    "djangorestframework>=3.14",
+    "djangorestframework-simplejwt>=5.3",
 ]
 license = { file = "LICENSE" }
 classifiers = [

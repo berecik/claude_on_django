@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree -L 3 -I \"__pycache__|*.pyc|.venv|.git|.idea\" /Users/beret/dev/claude_on_django 2>/dev/null || find /Users/beret/dev/claude_on_django -not -path \"*/\\\\.*\" -not -path \"*/__pycache__/*\" -not -path \"*/.venv/*\" -not -path \"*/.idea/*\" -not -path \"*/.git/*\" | head -100 | sort)",
+      "Bash(python3 -c \"import pydantic_ai; print\\(pydantic_ai.__version__\\)\" 2>&1; python3 -c \"import anthropic; print\\(anthropic.__version__\\)\" 2>&1; python3 -c \"import dotenv; print\\('python-dotenv available'\\)\" 2>&1)",
+      "Bash(python3 -c \"\nimport anthropic\nclient = anthropic.Anthropic\\(\\)\ntry:\n    resp = client.messages.create\\(model='claude-sonnet-4-6', max_tokens=10, messages=[{'role':'user','content':'Say hi'}]\\)\n    print\\('API key is VALID. Response:', resp.content[0].text\\)\nexcept anthropic.AuthenticationError as e:\n    print\\('API key is INVALID:', e\\)\nexcept Exception as e:\n    print\\('Error:', type\\(e\\).__name__, e\\)\n\")",
+      "Bash(pip install:*)",
+      "Bash(DJANGO_SETTINGS_MODULE='' python3 -c \"\nimport django\nfrom django.conf import settings\nsettings.configure\\(INSTALLED_APPS=['django.contrib.contenttypes','django.contrib.auth','claude_on_django'], DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3','NAME':':memory:'}}\\)\ndjango.setup\\(\\)\nprint\\('Django setup OK'\\)\nfrom claude_on_django import SwarmOrchestrator, ProjectAnalyzer, SwarmBuilder, Configuration\nprint\\('All imports OK'\\)\nprint\\(f'Version: {__import__\\(\\\\\"claude_on_django\\\\\"\\).__version__}'\\)\n\")",
+      "Bash(DJANGO_SETTINGS_MODULE='' python3 -c \"\nimport django; from django.conf import settings\nsettings.configure\\(INSTALLED_APPS=['django.contrib.contenttypes','django.contrib.auth','claude_on_django'], DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3','NAME':':memory:'}}\\)\ndjango.setup\\(\\)\n\" pytest tests/test_core.py -v 2>&1)",
+      "Bash(PYTHONPATH=. python3 -m pytest tests/test_core.py -v 2>&1)",
+      "Bash(PYTHONPATH=. python3 -m pytest tests/test_core.py -v --tb=short 2>&1)"
+    ]
+  }
+}
