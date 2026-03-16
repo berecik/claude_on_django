@@ -7,7 +7,7 @@ echo "Building claude-on-django..."
 rm -rf dist/ build/ *.egg-info
 
 # Build with hatch
-hatch build
+.venv/bin/hatch build
 
 # Verify
 ls -l dist/

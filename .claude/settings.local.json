@@ -29,7 +29,10 @@
       "Bash(PYTHONPATH=. .venv/bin/python3 -c \"\nimport anthropic\nclient = anthropic.Anthropic\\(\\)\ntry:\n    r = client.messages.create\\(model='claude-sonnet-4-6', max_tokens=10, messages=[{'role':'user','content':'say ok'}]\\)\n    print\\('OK:', r.content[0].text\\)\nexcept Exception as e:\n    print\\('ERROR:', e\\)\n\")",
       "Bash(.venv/bin/python3 -c \"\nfrom pydantic_ai import Agent\nimport inspect\nsig = inspect.signature\\(Agent.__init__\\)\nprint\\(sig\\)\n\" 2>&1)",
       "Bash(.venv/bin/python3 -c \"\nfrom pydantic_ai.settings import ModelSettings\nimport inspect\nsig = inspect.signature\\(ModelSettings\\)\nprint\\(sig\\)\n\" 2>&1)",
-      "Bash(.venv/bin/python3 -c \"\nfrom pydantic_ai.settings import ModelSettings\nprint\\(ModelSettings.__annotations__\\)\n\" 2>&1)"
+      "Bash(.venv/bin/python3 -c \"\nfrom pydantic_ai.settings import ModelSettings\nprint\\(ModelSettings.__annotations__\\)\n\" 2>&1)",
+      "Bash(.venv/bin/pip list:*)",
+      "Bash(./scripts/build.sh 2>&1)",
+      "Bash(./scripts/publish.sh 2>&1)"
     ]
   }
 }
