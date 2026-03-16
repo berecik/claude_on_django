@@ -7,17 +7,30 @@ name = "claude-on-django"
 version = "0.1.0"
 description = "Autonomous development framework for the Django-Bolt ecosystem"
 readme = "README.md"
+requires-python = ">=3.12"
 authors = [
     { name = "Adam Mańczuk", email = "beret@hipisi.org.pl" }
 ]
-license = { text = "MIT" }
-requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.0",
     "pydantic-ai",
     "msgspec",
     "django",
 ]
+license = { file = "LICENSE" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+keywords = ["django", "claude", "ai", "agents", "swarm", "autonomous"]
+
+[project.urls]
+Homepage = "https://github.com/beret/claude_on_django"
+Issues = "https://github.com/beret/claude_on_django/issues"
 
 [project.optional-dependencies]
 dev = [
