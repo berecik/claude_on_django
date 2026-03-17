@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "claude-on-django"
 version = "0.2.0"
-description = "Autonomous development framework for the Django-Bolt ecosystem"
+description = "Autonomous development framework for the Django-Bolt ecosystem — Rust-powered Django APIs"
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [
@@ -16,9 +16,7 @@ dependencies = [
     "pydantic-ai",
     "msgspec",
     "django>=4.2",
-    "djangorestframework>=3.14",
-    "djangorestframework-simplejwt>=5.3",
-    "djangorestframework-stubs (>=3.16.8,<4.0.0)",
+    "django-bolt>=0.7",
 ]
 license = { file = "LICENSE" }
 classifiers = [
@@ -30,6 +28,9 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Application Frameworks",
 ]
 keywords = ["django", "claude", "ai", "agents", "swarm", "autonomous"]
+
+[project.scripts]
+django-generate = "claude_on_django.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/beret/claude_on_django"

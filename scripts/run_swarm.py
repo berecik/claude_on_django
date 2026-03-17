@@ -14,7 +14,9 @@ SANDBOX_DIR = PROJECT_ROOT / "examples" / "sandbox"
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(SANDBOX_DIR))
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "app.settings")
+# App name is configurable via environment variable
+APP_NAME = os.environ.get("SANDBOX_APP", "app")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", f"{APP_NAME}.settings")
 import django
 django.setup()
 
@@ -34,6 +36,7 @@ async def run_test_swarm():
     analysis = analyzer.analyze()
     print(f"  Type: {'API-only' if analysis.api_only else 'Full-stack'}")
     print(f"  DRF: {analysis.has_drf}")
+    print(f"  Bolt: {analysis.has_bolt}")
     print(f"  Database: {analysis.database}")
     print(f"  Patterns: {list(analysis.custom_patterns.keys())}")
 
@@ -66,7 +69,7 @@ async def run_test_swarm():
     # 5. Filesystem toolset
     print("\n[5/6] Testing filesystem toolset...")
     fs = FilesystemToolset()
-    models_path = str(SANDBOX_DIR / "app" / "models.py")
+    models_path = str(SANDBOX_DIR / APP_NAME / "models.py")
     if os.path.exists(models_path):
         content = fs.read_file(models_path)
         print(f"  Read {len(content)} bytes from models.py")

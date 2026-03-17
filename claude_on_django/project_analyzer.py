@@ -7,6 +7,7 @@ class ProjectAnalysis(BaseModel):
     api_only: bool = False
     test_framework: Optional[str] = None
     has_drf: bool = False
+    has_bolt: bool = False
     has_graphql: bool = False
     has_htmx: bool = False
     has_celery: bool = False
@@ -33,6 +34,7 @@ class ProjectAnalyzer:
             api_only=self._api_only(),
             test_framework=self._detect_test_framework(),
             has_drf=self._has_drf(),
+            has_bolt=self._has_bolt(),
             has_graphql=self._has_graphql(),
             has_htmx=self._has_htmx(),
             has_celery=self._has_celery(),
@@ -76,6 +78,10 @@ class ProjectAnalyzer:
     def _has_drf(self) -> bool:
         return self._in_requirements("djangorestframework") or \
                self._in_installed_apps("rest_framework")
+
+    def _has_bolt(self) -> bool:
+        return self._in_requirements("django-bolt") or \
+               self._in_installed_apps("django_bolt")
 
     def _has_graphql(self) -> bool:
         return self._in_requirements("graphene-django") or \

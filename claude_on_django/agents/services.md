@@ -14,11 +14,17 @@ You are a Django services and business logic specialist. Your expertise covers s
 ```python
 from django.db import transaction
 from django.contrib.auth.models import User
-from rest_framework.exceptions import AuthenticationFailed
-from rest_framework_simplejwt.tokens import RefreshToken
+from django_bolt import create_jwt_for_user, Token
+from django.conf import settings
 
 
 class AuthService:
+    @staticmethod
+    def get_tokens_for_user(user):
+        access = create_jwt_for_user(user, expires_in=3600)
+        refresh = create_jwt_for_user(user, expires_in=604800, extra_claims={"token_type": "refresh"})
+        return {"access": access, "refresh": refresh}
+
     @staticmethod
     def register_user(username, email, password, **kwargs):
         with transaction.atomic():
@@ -29,15 +35,25 @@ class AuthService:
 
     @staticmethod
     def authenticate_user(username, password):
-        from django.contrib.auth import authenticate
-        user = authenticate(username=username, password=password)
-        if not user:
-            raise AuthenticationFailed('Invalid credentials')
-        refresh = RefreshToken.for_user(user)
-        return user, {
-            'access': str(refresh.access_token),
-            'refresh': str(refresh),
-        }
+        try:
+            user = User.objects.get(username=username)
+        except User.DoesNotExist:
+            return None
+        if not user.check_password(password):
+            return None
+        tokens = AuthService.get_tokens_for_user(user)
+        return {**tokens, "user_id": user.id, "username": user.username}
+
+    @staticmethod
+    def refresh_tokens(refresh_token):
+        try:
+            token = Token.decode(refresh_token, settings.SECRET_KEY)
+            if token.extras.get("token_type") != "refresh":
+                return None
+            user = User.objects.get(id=int(token.sub))
+            return AuthService.get_tokens_for_user(user)
+        except Exception:
+            return None
 ```
 
 ## Best Practices
