@@ -22,6 +22,20 @@ IMPORTANT CONSTRAINTS — follow exactly:
 - Use django.contrib.auth.models.User directly, not get_user_model().
 - Output ONLY Python code. No markdown, no comments before/after the code, no ```python fences.
 - Keep code concise. No docstrings longer than one line. No verbose comments.
+
+Django-Bolt API reference (exact signatures):
+- from django_bolt import BoltAPI, ModelViewSet, action, JSON, Request, PageNumberPagination
+- from django_bolt import JWTAuthentication, IsAuthenticated, AllowAny
+- from django_bolt import create_jwt_for_user, Token
+- from django_bolt import get_current_user
+- create_jwt_for_user(user, secret=None, algorithm="HS256", expires_in=3600, extra_claims=None) -> str
+- Token.decode(token_str, secret_key) -> Token (has .sub, .extras attributes)
+- @action(methods=["POST"], detail=True) for instance-level custom actions
+- @action(methods=["GET"], detail=False) for collection-level custom actions
+- ModelViewSet methods: async def list/create/retrieve/update/partial_update/destroy(self, request, ...)
+- user = await get_current_user(request) — returns Django User instance
+- JSON(data, status_code=200) — returns JSON response
+- body = msgspec.json.decode(request.body, type=SchemaClass) — parse request body
 """
 
 
@@ -360,26 +374,31 @@ class Command(BaseCommand):
             "Import msgspec. "
             "Since django-bolt runs on a Rust HTTP server, these tests validate schemas and services "
             "directly without HTTP transport. Use Django's TestCase. "
+            f"CRITICAL: {Item} model has NO 'created_by' field. Create {items} like: "
+            f"{Item}.objects.create(project=project, title='X'). "
+            "CRITICAL: oauth_login takes exactly 2 positional args: oauth_login('google', 'tok123'). "
+            "CRITICAL: ProjectSchema.from_model returns nested owner as UserSchema, access via schema.owner.id (NOT schema.owner_id). "
+            "CRITICAL: UserProfileSchema.from_model returns nested user as UserSchema, access via schema.user.id (NOT schema.user_id). "
             "Test classes: "
             "1) SchemaTest: "
             "   test_user_schema_from_model: create User, call UserSchema.from_model(user), assert fields match. "
             f"   test_{item}_schema_from_model: create Project and {Item}, call {Item}Schema.from_model, assert fields. "
             f"   test_{item}_detail_schema: create {Item} with assignee, call {Item}DetailSchema.from_model, "
             "   assert nested assignee and project are populated. "
-            "   test_project_schema_from_model: create Project, call ProjectSchema.from_model, assert fields. "
+            "   test_project_schema_from_model: create Project, call ProjectSchema.from_model, assert schema.owner.id == user.id. "
             f"   test_project_schema_{item}_count: create Project with 3 {items}, assert {item}_count==3. "
             "   test_register_schema_encode_decode: create RegisterSchema, encode to JSON, decode back, assert match. "
-            "   test_user_profile_schema: create User (profile auto-created), call UserProfileSchema.from_model, assert fields. "
+            "   test_user_profile_schema: create User (profile auto-created), call UserProfileSchema.from_model, assert schema.user.id == user.id. "
             "2) AuthFlowTest: "
             "   test_register_then_login: register user via AuthService, then authenticate, assert tokens returned. "
             "   test_login_returns_tokens: create user, authenticate, assert 'access' and 'refresh' in result. "
             "   test_login_wrong_password_returns_none: create user, authenticate with wrong pass, assertIsNone. "
-            "   test_oauth_creates_user: call oauth_login, assert user created in DB. "
-            "   test_oauth_returns_tokens: call oauth_login, assert 'access' and 'refresh' in result. "
+            "   test_oauth_creates_user: call AuthService.oauth_login('google', 'tok12345'), assert 'access' in result. "
+            "   test_oauth_returns_tokens: call AuthService.oauth_login('google', 'tok67890'), assert 'access' and 'refresh'. "
             "   test_refresh_token_flow: authenticate, get refresh token, call refresh_tokens, assert new tokens returned. "
             "   test_refresh_invalid_token: call refresh_tokens('invalid'), assertIsNone. "
             f"3) {Item}ServiceTest: "
-            f"   test_create_{item}: create Project and {Item}, assert fields. "
+            f"   test_create_{item}: create Project and {Item} (NO created_by arg), assert fields. "
             f"   test_{item}_assignment: create {Item}, assign user, assert assignee set. "
             f"   test_{item}_completion: create {Item}, set is_completed=True, status='done', assert values. "
             f"   test_{item}_filtering_by_status: create {items} with different statuses, filter, assert correct results. "

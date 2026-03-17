@@ -8,7 +8,7 @@ SANDBOX_ITEM    ?= task
 .PHONY: help install dev-install build test lint clean publish sandbox-init sandbox-run sandbox-test
 
 help:
-	@echo "claude-on-django v0.2.0 (Django-Bolt)"
+	@echo "claude-on-django v0.3.1 (Django-Bolt)"
 	@echo ""
 	@echo "Package:"
 	@echo "  install       Install the package"
