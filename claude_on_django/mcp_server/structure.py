@@ -41,35 +41,39 @@ class MCPServerStructure:
         """
         registrations = []
 
-        # Scan for DRF router registrations and URL patterns
-        for filename in ['urls.py', 'api.py']:
-            api_file = os.path.join(os.getcwd(), 'app', filename)
-            if os.path.exists(api_file):
+        # Find app directories to scan
+        app_dirs = []
+        cwd = os.getcwd()
+        for entry in os.listdir(cwd):
+            candidate = os.path.join(cwd, entry)
+            if os.path.isdir(candidate) and not entry.startswith('.') and entry != '__pycache__':
+                if os.path.exists(os.path.join(candidate, '__init__.py')):
+                    app_dirs.append(entry)
+
+        for app_dir in app_dirs:
+            for filename in ['urls.py', 'api.py']:
+                api_file = os.path.join(cwd, app_dir, filename)
+                if not os.path.exists(api_file):
+                    continue
                 with open(api_file, 'r') as f:
                     content = f.read()
 
                 # DRF router registrations
-                router_matches = re.findall(
-                    r"router\.register\(['\"]([^'\"]+)['\"]",
-                    content,
-                )
-                for path in router_matches:
+                for path in re.findall(r"router\.register\(['\"]([^'\"]+)['\"]", content):
                     registrations.append(f"CRUD /{path}/")
 
-                # URL path patterns
-                path_matches = re.findall(
-                    r"path\(['\"]([^'\"]+)['\"]",
-                    content,
-                )
-                for path in path_matches:
+                # Django URL path patterns
+                for path in re.findall(r"path\(['\"]([^'\"]+)['\"]", content):
                     registrations.append(f"ENDPOINT /{path}")
 
-                # Bolt-style router decorators
-                bolt_matches = re.findall(
-                    r'@router\.(get|post|put|delete|patch)\(["\']([^"\']+)["\']',
-                    content,
-                )
-                for method, path in bolt_matches:
+                # BoltAPI function-based views: @api.get("/path"), @api.post("/path"), etc.
+                for method, path in re.findall(
+                    r'@\w+\.(get|post|put|delete|patch|head|options)\(["\']([^"\']+)["\']', content
+                ):
                     registrations.append(f"{method.upper()} {path}")
+
+                # BoltAPI viewsets: @api.viewset("/path")
+                for path in re.findall(r'@\w+\.viewset\(["\']([^"\']+)["\']', content):
+                    registrations.append(f"CRUD {path}")
 
         return registrations or (self.metadata.api_registrations if self.metadata else [])
