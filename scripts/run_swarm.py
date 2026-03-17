@@ -89,8 +89,29 @@ async def run_test_swarm():
     finally:
         os.chdir(old_cwd)
 
+    # 7. Testing Agent Call (Optional)
+    print("\n[7/7] Testing Agent Call (Ollama)...")
+    try:
+        # Check if we should skip based on env
+        if os.getenv("SKIP_LLM_TEST"):
+            print("  Skipping LLM test as requested.")
+        else:
+            # Try a simple task with architect
+            task = "Respond with 'Ollama is working' if you can hear me."
+            print(f"  Task: {task}")
+            # Use a timeout to avoid hanging if Ollama is not running
+            try:
+                result = await asyncio.wait_for(orchestrator.run_task(task, "architect"), timeout=60.0)
+                print(f"  Result: {result}")
+            except asyncio.TimeoutError:
+                print("  Error: Ollama call timed out (60s). Is Ollama running and the model loaded?")
+            except Exception as e:
+                print(f"  Error: {str(e)}")
+    except Exception as e:
+        print(f"  Failed to run agent: {str(e)}")
+
     print("\n" + "=" * 50)
-    print("All components verified successfully!")
+    print("Verification complete!")
 
 
 if __name__ == "__main__":

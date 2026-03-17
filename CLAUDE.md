@@ -86,3 +86,5 @@ from django_bolt import get_current_user
 - Never overwrite user-defined configuration files without checking existence.
 - Do NOT use djangorestframework, rest_framework, or SimpleJWT — use django-bolt equivalents.
 - Update `CLAUDE.md` after significant milestones.
+
+/file:.claude-on-django/context.md

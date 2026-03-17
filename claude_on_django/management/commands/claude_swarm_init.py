@@ -14,8 +14,15 @@ class Command(BaseCommand):
         parser.add_argument('--api-only', action='store_true', help='Force API-only mode')
         parser.add_argument('--skip-tests', action='store_true', help='Skip test agent')
         parser.add_argument('--skip-mcp', action='store_true', help='Skip MCP server setup')
+        parser.add_argument('--provider', type=str, choices=['claude', 'anthropic', 'ollama'],
+                            help='LLM provider to use (claude/ollama)')
 
     def handle(self, *args, **options):
+        from claude_on_django.configuration import configure, get_configuration
+        if options.get('provider'):
+            current = get_configuration()
+            configure(**{**current.model_dump(), "provider": options.get('provider')})
+
         base_dir = getattr(settings, 'BASE_DIR', os.getcwd())
 
         # --- 1. Analyze project ---

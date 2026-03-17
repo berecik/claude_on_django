@@ -81,7 +81,14 @@
       "Bash(cd /Users/beret/dev/claude_on_django/examples/sandbox && PYTHONPATH=../.. ../../.venv/bin/python manage.py test app -v 2 2>&1 | tail -30)",
       "Bash(cd /Users/beret/dev/claude_on_django && rm -rf examples/sandbox && make sandbox-init 2>&1)",
       "Bash(cd /Users/beret/dev/claude_on_django/examples/sandbox && PYTHONPATH=../.. ../../.venv/bin/python manage.py test app -v 2 2>&1)",
-      "Bash(cd /Users/beret/dev/claude_on_django && .venv/bin/pytest tests/ -q 2>&1)"
+      "Bash(cd /Users/beret/dev/claude_on_django && .venv/bin/pytest tests/ -q 2>&1)",
+      "Bash(PYTHONPATH=. .venv/bin/python3 examples/sandbox/manage.py claude_swarm_init 2>&1)",
+      "Bash(PYTHONPATH=. .venv/bin/python3 examples/sandbox/manage.py makemigrations app 2>&1 && PYTHONPATH=. .venv/bin/python3 examples/sandbox/manage.py migrate 2>&1)",
+      "Bash(cd /Users/beret/dev/claude_on_django && PYTHONPATH=. .venv/bin/python3 examples/sandbox/manage.py claude_swarm_init 2>&1 && PYTHONPATH=. .venv/bin/python3 examples/sandbox/manage.py makemigrations app 2>&1 && PYTHONPATH=. .venv/bin/python3 examples/sandbox/manage.py migrate 2>&1)",
+      "Bash(cd /Users/beret/dev/claude_on_django/examples/sandbox && python manage.py test app --verbosity=2 2>&1)",
+      "Bash(cd /Users/beret/dev/claude_on_django/examples/sandbox && source .venv/bin/activate && python manage.py test app --verbosity=2 2>&1)",
+      "Bash(.venv/bin/python -m django test app --verbosity=2 --settings=app.settings 2>&1 | head -5; echo \"---\"; cd examples/sandbox && ../../.venv/bin/python manage.py test app --verbosity=2 2>&1)",
+      "Bash(../../.venv/bin/python manage.py test app --verbosity=1 2>&1)"
     ]
   }
 }

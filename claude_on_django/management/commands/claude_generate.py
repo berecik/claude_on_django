@@ -55,6 +55,8 @@ class Command(BaseCommand):
                             help='Use defaults without prompting')
         parser.add_argument('--no-migrate', action='store_true',
                             help='Skip running makemigrations and migrate')
+        parser.add_argument('--provider', type=str, choices=['claude', 'anthropic', 'ollama'],
+                            help='LLM provider to use (claude/ollama)')
 
     def handle(self, *args, **options):
         project_name, app_name, item_name, path = self._resolve_options(options)
@@ -77,9 +79,11 @@ class Command(BaseCommand):
         self.stdout.write(f"  App:      {app_name}")
         self.stdout.write(f"  Item:     {item_name}")
         self.stdout.write(f"  Path:     {os.path.abspath(path)}")
+        if options.get('provider'):
+            self.stdout.write(f"  Provider: {options.get('provider')}")
         self.stdout.write("")
 
-        asyncio.run(self._generate_with_ai(path, app_name, item_name, project_name))
+        asyncio.run(self._generate_with_ai(path, app_name, item_name, project_name, provider=options.get('provider')))
 
         # Run migrations unless skipped
         if not options.get('no_migrate'):
@@ -150,8 +154,15 @@ class Command(BaseCommand):
     #  AI generation
     # ------------------------------------------------------------------ #
 
-    async def _generate_with_ai(self, path: str, app: str, item: str, project: str):
+    async def _generate_with_ai(self, path: str, app: str, item: str, project: str, provider: str = None):
         from claude_on_django.orchestrator.swarm import SwarmOrchestrator
+        from claude_on_django.configuration import configure, get_configuration
+
+        if provider:
+            # Reconfigure singleton with new provider
+            current = get_configuration()
+            configure(**{**current.model_dump(), "provider": provider})
+
         orchestrator = SwarmOrchestrator()
 
         # Derived names

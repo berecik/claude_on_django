@@ -8,7 +8,19 @@ class Configuration(BaseModel):
     Ported from claude-on-rails Configuration.
     """
     default_model: str = Field(
-        default_factory=lambda: os.getenv("CLAUDE_ON_DJANGO_MODEL", "anthropic:claude-sonnet-4-6")
+        default_factory=lambda: os.getenv("CLAUDE_ON_DJANGO_MODEL", "ollama:qwen2.5-coder:32b")
+    )
+    ollama_model: str = Field(
+        default_factory=lambda: os.getenv("OLLAMA_MODEL", "qwen2.5-coder:32b")
+    )
+    claude_model: str = Field(
+        default_factory=lambda: os.getenv("CLAUDE_MODEL", "anthropic:claude-3-5-sonnet-latest")
+    )
+    provider: str = Field(
+        default_factory=lambda: os.getenv("CLAUDE_ON_DJANGO_PROVIDER", "ollama")
+    )
+    ollama_base_url: str = Field(
+        default_factory=lambda: os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
     )
     vibe_mode: bool = True
     session_directory: str = ".claude-on-django/sessions"

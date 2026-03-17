@@ -50,7 +50,28 @@ class SwarmOrchestrator:
         3. claude_on_django/agents/ (Package defaults)
         """
         app_config = get_configuration()
+
+        # Use explicit provider if set, otherwise fallback to parsing model name
+        provider = app_config.provider.lower()
         model_name = app_config.default_model
+
+        if provider == "ollama":
+            from pydantic_ai.models.openai import OpenAIModel
+            ollama_model = app_config.ollama_model
+            # Strip ollama: prefix if present in the specific model variable
+            if ollama_model.startswith("ollama:"):
+                ollama_model = ollama_model.replace("ollama:", "")
+            model = OpenAIModel(ollama_model, base_url=app_config.ollama_base_url, api_key="ollama")
+        elif provider == "claude" or provider == "anthropic":
+            model = app_config.claude_model
+        else:
+            # Fallback to existing logic for backward compatibility
+            if model_name.startswith("ollama:"):
+                from pydantic_ai.models.openai import OpenAIModel
+                ollama_model_name = model_name.replace("ollama:", "")
+                model = OpenAIModel(ollama_model_name, base_url=app_config.ollama_base_url, api_key="ollama")
+            else:
+                model = model_name
 
         # Determine directories
         try:
@@ -78,7 +99,7 @@ class SwarmOrchestrator:
                     break
 
             self.agents[role] = Agent(
-                model_name,
+                model,
                 system_prompt=prompt,
                 model_settings={'max_tokens': 8192},
             )

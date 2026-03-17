@@ -273,12 +273,28 @@ claude_on_django/
 
 ### Environment Variables
 
+#### Anthropic (Claude)
 ```bash
-# Required: Anthropic API key (for AI code generation)
-export ANTHROPIC_API_KEY=sk-ant-...
+# Set provider to claude
+export CLAUDE_ON_DJANGO_PROVIDER=claude
 
 # Optional: Override the default model
-export CLAUDE_ON_DJANGO_MODEL=anthropic:claude-sonnet-4-6
+export CLAUDE_MODEL=anthropic:claude-3-5-sonnet-latest
+
+# Required: Anthropic API key
+export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+#### Ollama (Local)
+```bash
+# Set provider to ollama
+export CLAUDE_ON_DJANGO_PROVIDER=ollama
+
+# Optional: Override Ollama model (default: qwen2.5-coder:32b)
+export OLLAMA_MODEL=qwen2.5-coder:32b
+
+# Optional: Override Ollama base URL (default: http://localhost:11434/v1)
+export OLLAMA_BASE_URL=http://localhost:11434/v1
 ```
 
 ### Python Configuration
@@ -286,13 +302,13 @@ export CLAUDE_ON_DJANGO_MODEL=anthropic:claude-sonnet-4-6
 ```python
 from claude_on_django import configure
 
+# Configure for Ollama
 configure(
-    default_model="anthropic:claude-opus-4-6",
-    vibe_mode=False,
-    max_parallel_agents=3,
+    provider="ollama",
+    ollama_model="codellama",
+    ollama_base_url="http://localhost:11434/v1",
 )
 ```
-
 ### Sandbox Configuration
 
 Generate custom sandbox projects with different names:
